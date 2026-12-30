@@ -1,3 +1,5 @@
+> **UI preview branch** · The released downloads below still contain v0.2.0. Clone this branch and run `uv run --locked python app.py` to try the redesign, or open docs/demo.html offline.
+
 ![ScholarScout — computing scholarships](docs/banner.svg)
 
 **Find funded computing master’s programmes, investigate PhD opportunities and track application deadlines.** ScholarScout checks official sources and shows which requirements still need evidence. Your profile and notes stay on your computer.
@@ -12,7 +14,7 @@ Open the demo in a browser. It runs offline, uses fictional data and resets on r
 
 - **Funding** — distinguish a current award from a general scholarship page. Compare tuition coverage, stipends and application fees with your budget.
 - **Eligibility** — review degree requirements, English-medium instruction evidence and possible direct bachelor’s entry into a PhD. A score measures available evidence, never your admission odds.
-- **Deadlines** — separate scholarship, admission and referee dates. Keep private notes as you move from saved to submitted.
+- **Calendar** — separate scholarship, admission and referee dates. Keep private notes as you move from saved to submitted.
 - **New leads** — explore Erasmus Mundus, government and university pages. Follow source links to verify claims before applying.
 
 ## Install
@@ -28,7 +30,7 @@ Keep the terminal open while using the local dashboard. Press Ctrl+C to stop. In
 ### From source
 
 ```sh
-git clone https://github.com/abinishjha1/scholarship-finder-agent.git
+git clone --branch codex/ui-redesign-v2 https://github.com/abinishjha1/scholarship-finder-agent.git
 cd scholarship-finder-agent
 uv run --locked python app.py
 ```
@@ -39,7 +41,9 @@ In the project folder, run `docker compose up --build` and visit [localhost:8765
 
 ## Your first scan
 
-Enter your citizenship, country of study, degree and budget separately. Select **Refresh sources** and allow several minutes. Review **Programmes** for validated degrees and **Portal leads** for discoveries awaiting verification. Save a programme, then check **Deadlines** for your next task.
+Unlock the dashboard first. Each start creates a new key in `private/access.txt`. In Docker run `docker compose exec finder cat private/access.txt` to retrieve it. Keep the key private. Reloading or 15 minutes of inactivity locks the tab.
+
+Enter your citizenship, country of study, degree and budget separately. Select **Refresh sources** and allow several minutes. Review **Discover** for validated degrees and **Sources** for discoveries awaiting verification. Save a programme, then check **Calendar** for your next task.
 
 ![Fictional scholarship and referee deadlines in the offline demo](docs/deadlines.png)
 

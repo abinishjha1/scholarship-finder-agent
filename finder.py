@@ -341,6 +341,8 @@ def run(live=False,search=False,slot=None):
 
 
 if __name__=="__main__":
+    from access import secure_folder
+    secure_folder(ROOT)
     os.umask(0o077)
     parser=argparse.ArgumentParser()
     parser.add_argument("command",choices=["preview","dry-run","send-test","coverage"])

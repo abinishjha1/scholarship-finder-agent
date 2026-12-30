@@ -12,3 +12,8 @@ __pycache__/
 *.key
 .DS_Store
 .pytest_cache/
+node_modules/
+access.txt
+access-*.tmp
+profile.json
+*.sqlite3*

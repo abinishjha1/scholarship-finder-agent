@@ -29,13 +29,7 @@ def build():
         demo["rows"].append(row)
     demo["leads"]=[dict(kind="PhD",name="Eastfield Institute",country="Belgium",title="Computer Science doctoral funding",checked="2027-01-08",url="",facts={"Funding":"Departmental support available","Admission":"Bachelor entry requires verification"})]
     html=Path("dashboard.html").read_text()
-    a=html.index("post=(url,data)")
-    b=html.index("let D,",a)
-    html=html[:a]+"sample="+json.dumps(demo)+""",
-post=async(url,data)=>{if(url==='/track')sample.tracking[data.key]=data;return {ok:true}},
-get=async u=>u==='/status'?[false,'Fictional demo · changes reset on reload']:sample
-"""+html[b:]
-    html=html.replace('<button id=edit>', '<button hidden id=edit>').replace('<button class=dark id=refresh>', '<button hidden class=dark id=refresh>')
+    html=html.replace("<!--SAMPLE-->","<script>window.sample="+json.dumps(demo)+"</script>")
     Path("docs/demo.html").write_text(html)
 
 
