@@ -1,0 +1,171 @@
+[
+  {
+    "facts": {
+      "country": "Demo",
+      "url": "https://example.org/demo",
+      "program": "Master of Computer Science",
+      "degree": "Master",
+      "intake": "Fall 2030",
+      "award": "Atlas",
+      "deadline": "2030-01-20T12:00:00+00:00",
+      "timezone": "UTC",
+      "funding": "full tuition + stipend",
+      "duration": "2 years",
+      "fee": "0",
+      "currency": "USD",
+      "citizenship": "all nationalities",
+      "entry": "B.Tech CSE accepted from India",
+      "gpa": "7/10",
+      "english": "MOI accepted from India"
+    },
+    "quotes": {
+      "program": [
+        "https://example.org/demo",
+        "Master of Computer Science"
+      ],
+      "degree": [
+        "https://example.org/demo",
+        "Master of Computer Science"
+      ],
+      "intake": [
+        "https://example.org/demo",
+        "Both programs offer the Atlas award for Fall 2030. Applications close 2030-01-20T12:00:00+00:00."
+      ],
+      "award": [
+        "https://example.org/demo",
+        "Both programs offer the Atlas award for Fall 2030. Applications close 2030-01-20T12:00:00+00:00."
+      ],
+      "deadline": [
+        "https://example.org/demo",
+        "Both programs offer the Atlas award for Fall 2030. Applications close 2030-01-20T12:00:00+00:00."
+      ],
+      "timezone": [
+        "https://example.org/demo",
+        "Both programs offer the Atlas award for Fall 2030. Applications close 2030-01-20T12:00:00+00:00."
+      ],
+      "funding": [
+        "https://example.org/demo",
+        "Full tuition + stipend for 2 years. Application fee USD 0."
+      ],
+      "duration": [
+        "https://example.org/demo",
+        "Full tuition + stipend for 2 years. Application fee USD 0."
+      ],
+      "fee": [
+        "https://example.org/demo",
+        "Both programs offer the Atlas award for Fall 2030. Applications close 2030-01-20T12:00:00+00:00."
+      ],
+      "currency": [
+        "https://example.org/demo",
+        "Full tuition + stipend for 2 years. Application fee USD 0."
+      ],
+      "citizenship": [
+        "https://example.org/demo",
+        "All nationalities. B.Tech CSE accepted from India. Minimum 7/10. MOI accepted from India."
+      ],
+      "entry": [
+        "https://example.org/demo",
+        "All nationalities. B.Tech CSE accepted from India. Minimum 7/10. MOI accepted from India."
+      ],
+      "gpa": [
+        "https://example.org/demo",
+        "All nationalities. B.Tech CSE accepted from India. Minimum 7/10. MOI accepted from India."
+      ],
+      "english": [
+        "https://example.org/demo",
+        "All nationalities. B.Tech CSE accepted from India. Minimum 7/10. MOI accepted from India."
+      ],
+      "scope": [
+        "https://example.org/demo",
+        "Master of Computer Science is eligible for the Atlas award for Fall 2030."
+      ]
+    }
+  },
+  {
+    "facts": {
+      "country": "Demo",
+      "url": "https://example.org/demo",
+      "program": "PhD in Machine Learning",
+      "degree": "PhD",
+      "intake": "Fall 2030",
+      "award": "Atlas",
+      "deadline": "2030-01-20T12:00:00+00:00",
+      "timezone": "UTC",
+      "funding": "full tuition + stipend",
+      "duration": "2 years",
+      "fee": "0",
+      "currency": "USD",
+      "citizenship": "all nationalities",
+      "entry": "B.Tech CSE accepted from India",
+      "gpa": "7/10",
+      "english": "MOI accepted from India",
+      "direct": "bachelor without master eligible for admission and funding"
+    },
+    "quotes": {
+      "program": [
+        "https://example.org/demo",
+        "PhD in Machine Learning"
+      ],
+      "degree": [
+        "https://example.org/demo",
+        "PhD in Machine Learning"
+      ],
+      "intake": [
+        "https://example.org/demo",
+        "Both programs offer the Atlas award for Fall 2030. Applications close 2030-01-20T12:00:00+00:00."
+      ],
+      "award": [
+        "https://example.org/demo",
+        "Both programs offer the Atlas award for Fall 2030. Applications close 2030-01-20T12:00:00+00:00."
+      ],
+      "deadline": [
+        "https://example.org/demo",
+        "Both programs offer the Atlas award for Fall 2030. Applications close 2030-01-20T12:00:00+00:00."
+      ],
+      "timezone": [
+        "https://example.org/demo",
+        "Both programs offer the Atlas award for Fall 2030. Applications close 2030-01-20T12:00:00+00:00."
+      ],
+      "funding": [
+        "https://example.org/demo",
+        "Full tuition + stipend for 2 years. Application fee USD 0."
+      ],
+      "duration": [
+        "https://example.org/demo",
+        "Full tuition + stipend for 2 years. Application fee USD 0."
+      ],
+      "fee": [
+        "https://example.org/demo",
+        "Both programs offer the Atlas award for Fall 2030. Applications close 2030-01-20T12:00:00+00:00."
+      ],
+      "currency": [
+        "https://example.org/demo",
+        "Full tuition + stipend for 2 years. Application fee USD 0."
+      ],
+      "citizenship": [
+        "https://example.org/demo",
+        "All nationalities. B.Tech CSE accepted from India. Minimum 7/10. MOI accepted from India."
+      ],
+      "entry": [
+        "https://example.org/demo",
+        "All nationalities. B.Tech CSE accepted from India. Minimum 7/10. MOI accepted from India."
+      ],
+      "gpa": [
+        "https://example.org/demo",
+        "All nationalities. B.Tech CSE accepted from India. Minimum 7/10. MOI accepted from India."
+      ],
+      "english": [
+        "https://example.org/demo",
+        "All nationalities. B.Tech CSE accepted from India. Minimum 7/10. MOI accepted from India."
+      ],
+      "direct": [
+        "https://example.org/demo",
+        "PhD applicants with a bachelor without master eligible for admission and funding."
+      ],
+      "scope": [
+        "https://example.org/demo",
+        "PhD in Machine Learning is eligible for the Atlas award for Fall 2030."
+      ]
+    }
+  }
+]

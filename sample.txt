@@ -1,0 +1,14 @@
+Scholarship Finder Agent • FICTIONAL SAMPLE • 2026-12-17 AM
+Discovery disabled
+1 distinct pages checked
+
+Demo — 2 verified
+New  Master · Strong match · Master of Computer Science (Fall 2030)
+Subject fit Computer Science | Atlas full tuition + stipend 2 years | Fee 0 USD | Deadline 2030-01-20T12:00:00+00:00 UTC IST 2030-01-20T17:30:00+05:30
+Review documents and apply manually
+https://example.org/demo
+New  PhD · Strong match · PhD in Machine Learning (Fall 2030)
+Subject fit Machine Learning | Atlas full tuition + stipend 2 years | Fee 0 USD | Deadline 2030-01-20T12:00:00+00:00 UTC IST 2030-01-20T17:30:00+05:30
+Review documents and apply manually
+https://example.org/demo
+Checked https://example.org/demo
