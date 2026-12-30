@@ -1,0 +1,45 @@
+country,name,domain
+Belgium,Ghent University,ugent.be
+Belgium,KU Leuven,kuleuven.be
+Belgium,UCLouvain,uclouvain.be
+Belgium,University of Antwerp,uantwerpen.be
+Belgium,Vrije Universiteit Brussel,vub.be
+Belgium,University of Liège,uliege.be
+Finland,Aalto University,aalto.fi
+Finland,University of Helsinki,helsinki.fi
+Finland,University of Oulu,oulu.fi
+Finland,Tampere University,tuni.fi
+Finland,University of Turku,utu.fi
+Finland,University of Eastern Finland,uef.fi
+Finland,University of Jyväskylä,jyu.fi
+Finland,LUT University,lut.fi
+Finland,Åbo Akademi University,abo.fi
+Italy,University of Padua,unipd.it
+Italy,Politecnico di Milano,polimi.it
+Italy,University of Bologna,unibo.it
+Italy,University of Pisa,unipi.it
+Italy,University of Trento,unitn.it
+Italy,Sapienza University of Rome,uniroma1.it
+Italy,Politecnico di Torino,polito.it
+Italy,University of Milan,unimi.it
+Italy,University of Turin,unito.it
+Italy,University of Pavia,unipv.it
+Germany,Technical University of Munich,tum.de
+Germany,RWTH Aachen University,rwth-aachen.de
+Germany,Saarland University,uni-saarland.de
+Germany,University of Bonn,uni-bonn.de
+Germany,TU Berlin,tu.berlin
+Germany,University of Freiburg,uni-freiburg.de
+Germany,University of Stuttgart,uni-stuttgart.de
+Germany,University of Hamburg,uni-hamburg.de
+Germany,Karlsruhe Institute of Technology,kit.edu
+Germany,TU Darmstadt,tu-darmstadt.de
+France,Université Paris-Saclay,universite-paris-saclay.fr
+France,Sorbonne Université,sorbonne-universite.fr
+France,Université Grenoble Alpes,univ-grenoble-alpes.fr
+France,Université de Lille,univ-lille.fr
+France,Université de Bordeaux,u-bordeaux.fr
+Saudi Arabia,KAUST,kaust.edu.sa
+Saudi Arabia,KFUPM,kfupm.edu.sa
+Saudi Arabia,King Saud University,ksu.edu.sa
+Saudi Arabia,King Abdulaziz University,kau.edu.sa
