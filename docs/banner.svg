@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 208" role="img" aria-label="ScholarScout. Find funding for computing degrees.">
+<rect width="1080" height="208" rx="24" fill="#103e35"/>
+<g fill="none" stroke="#659986" stroke-width="1.5">
+<circle cx="919" cy="105" r="148"/><circle cx="919" cy="105" r="112"/><circle cx="919" cy="105" r="76"/>
+<path d="M919 0v208M720 105h360M817 3l204 204M817 207L1021 3"/>
+</g>
+<g fill="#dafa96"><path d="M919 15Q927 97 1009 105Q927 113 919 195Q911 113 829 105Q911 97 919 15"/><circle cx="807" cy="105" r="6"/><circle cx="998" cy="26" r="6"/>
+<text x="51" y="61" font-family="Arial,sans-serif" font-size="17" letter-spacing="4">COMPUTING SCHOLARSHIPS</text></g>
+<text x="46" y="153" font-family="Georgia,serif" font-size="87" fill="#fffef5">ScholarScout</text></svg>

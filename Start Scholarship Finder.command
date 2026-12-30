@@ -3,9 +3,8 @@ set -e
 cd "${0:A:h}"
 umask 077
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
-if [[ ! -x .venv/bin/python ]]; then
-  uv venv --python 3.12
-  uv pip sync requirements.txt
+if ! command -v uv >/dev/null; then
+  echo "Install uv from https://docs.astral.sh/uv/ and reopen this launcher."
+  exit 1
 fi
-mkdir -p private
-exec .venv/bin/python app.py
+exec uv run --locked python app.py

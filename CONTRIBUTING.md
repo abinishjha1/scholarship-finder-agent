@@ -5,3 +5,5 @@ Start from the current development branch. Use Python 3.12 and run `uv sync --lo
 For a discovery source add kind, country, name and official HTTPS URL to portals.csv. Check terms and robots policies. Avoid sign-in, private URLs, CAPTCHA bypass or duplicate entries. Use synthetic fixtures. Separate admissions, referee and grant deadlines. Prove current award scope and bachelor entry before treating a PhD as a match. Include negative tests for expired or conflicting evidence.
 
 Submit a focused pull request with test results. Review staged files for secrets and personal data. Treat contributors respectfully and report security issues using SECURITY.md.
+
+After a dashboard change run `uv run python build_demo.py` before the UI smoke test. Commit the regenerated offline sample and screenshots. Only use synthetic data for public previews.

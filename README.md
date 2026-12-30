@@ -1,37 +1,52 @@
-# ScholarScout · Scholarship Finder Agent
+![ScholarScout — computing scholarships](docs/banner.svg)
 
-Find computing master's scholarships and investigate direct-entry PhD opportunities. Review source evidence, track applications and compare deadlines on your own computer. No subscription or API key required.
+**Find funded computing master’s programmes, investigate PhD opportunities and track application deadlines.** ScholarScout checks official sources and shows which requirements still need evidence. Your profile and notes stay on your computer.
 
-![Local profile setup with fictional example data](docs/onboarding.png)
+[**Download the interactive demo**](https://github.com/abinishjha1/scholarship-finder-agent/releases/latest/download/ScholarScout-demo.html) · [Install](#install) · [Latest release](https://github.com/abinishjha1/scholarship-finder-agent/releases/latest) · [MIT licence](LICENSE)
 
-## Quick start
+Open the demo in a browser. It runs offline, uses fictional data and resets on reload. No account, API key or installation required.
 
-Use Python 3.12 and [uv](https://docs.astral.sh/uv/). Until the development branch is merged, clone it explicitly.
+![Dashboard showing confirmed funding, unresolved evidence and excluded programmes using fictional records](docs/dashboard.png)
+
+## What can I check?
+
+- **Funding** — distinguish a current award from a general scholarship page. Compare tuition coverage, stipends and application fees with your budget.
+- **Eligibility** — review degree requirements, English-medium instruction evidence and possible direct bachelor’s entry into a PhD. A score measures available evidence, never your admission odds.
+- **Deadlines** — separate scholarship, admission and referee dates. Keep private notes as you move from saved to submitted.
+- **New leads** — explore Erasmus Mundus, government and university pages. Follow source links to verify claims before applying.
+
+## Install
+
+### Download and launch
+
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). It manages Python 3.12 and the required packages.
+2. [Download ScholarScout](https://github.com/abinishjha1/scholarship-finder-agent/releases/latest/download/ScholarScout.zip) and extract it to a private folder.
+3. On Windows, open **Start ScholarScout.bat**. On macOS, open **Start Scholarship Finder.command**. On Linux, or if you prefer a terminal, run `uv run --locked python app.py` in that folder.
+
+Keep the terminal open while using the local dashboard. Press Ctrl+C to stop. Installation and live scans require internet access.
+
+### From source
 
 ```sh
-git clone --branch codex/public-ready-v1 https://github.com/abinishjha1/scholarship-finder-agent.git
+git clone https://github.com/abinishjha1/scholarship-finder-agent.git
 cd scholarship-finder-agent
-uv sync --locked
-uv run python app.py
+uv run --locked python app.py
 ```
-
-On macOS you can also double-click **Start Scholarship Finder.command** after installing uv. Keep the terminal open. Press Control-C to stop. Windows and Linux users can run the same uv commands.
 
 ### Docker Compose
 
-From the cloned project run `docker compose up --build` and open [the dashboard](http://127.0.0.1:8765). Stop with `docker compose down`. The named volume keeps data between runs. Use only on a trusted machine.
+In the project folder, run `docker compose up --build` and visit [localhost:8765](http://127.0.0.1:8765). Stop with `docker compose down`. The local volume retains your data.
 
-## First scan
+## Your first scan
 
-1. Enter your background, fee cap and target level. Keep citizenship and country of study separate. Choose Unknown if you cannot establish the applicable fee round.
-2. Select **Refresh sources**. The scan usually takes several minutes. No real email or application is sent.
-3. Check **Programmes** for evidence and **Portal leads** for new candidates. **PhD leads** require confirmation that admission and funding cover direct bachelor entry.
-4. Review official sources before acting. Save a stage and notes under **Review**. Use **Deadlines** and **Applications** to plan.
+Enter your citizenship, country of study, degree and budget separately. Select **Refresh sources** and allow several minutes. Review **Programmes** for validated degrees and **Portal leads** for discoveries awaiting verification. Save a programme, then check **Deadlines** for your next task.
 
-The score reflects the evidence available. Unknown fees, conversions and English exemptions require review. Preferred countries affect ordering. Degree and GPA rules require explicit evidence. Some programmes have custom validators. The current source set is selective and focuses on computing. Other disciplines and undergraduate admissions are outside this release.
+![Fictional scholarship and referee deadlines in the offline demo](docs/deadlines.png)
 
-## Documentation
+Coverage is selective. A missing listing does not prove that funding is unavailable. Direct-entry PhD leads need explicit admission and funding evidence. ScholarScout never submits applications. Dashboard scans do not send email.
 
-[Advanced CLI and examples](CLI.md) · [Discovery and coverage](COVERAGE.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+## Help improve coverage
 
-The application runs locally. GitHub Actions checks are defined for three operating systems. See the workflow results for actual compatibility. Release candidate 0.2.0 is awaiting a project license decision.
+[Suggest a missing scholarship](https://github.com/abinishjha1/scholarship-finder-agent/issues/new) with a public official link and intake year. Please leave personal information out of issues. If ScholarScout helps your search, star the repository so other applicants can find it.
+
+[Contribute](CONTRIBUTING.md) · [CLI](CLI.md) · [Source coverage](COVERAGE.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Test results](https://github.com/abinishjha1/scholarship-finder-agent/actions)

@@ -20,6 +20,8 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           python -m playwright install --with-deps chromium
+          python build_demo.py
+          git diff --exit-code docs/demo.html
           python smoke_ui.py
           docker compose up --build -d
           curl --retry 10 --retry-all-errors --retry-delay 2 --fail http://127.0.0.1:8765/data

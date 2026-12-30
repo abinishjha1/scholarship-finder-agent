@@ -32,3 +32,22 @@ with tempfile.TemporaryDirectory() as folder:
         assert t.input_value("[name=institution]")==profile["institution"]
         browser.close()
     server.shutdown()
+    # Run the self-contained sample with network disabled.
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(channel=os.getenv("BROWSER_CHANNEL"))
+        t=browser.new_page(viewport={"width":1360,"height":870},offline=True)
+        t.set_default_timeout(4000)
+        t.goto(output.with_name("demo.html").as_uri())
+        t.wait_for_selector("article")
+        assert t.locator("article").count()==6
+        t.screenshot(path=str(output.with_name("dashboard.png")))
+        t.get_by_text("Deadlines",exact=True).click()
+        t.select_option("#filter","Upcoming")
+        assert t.locator("article").count()==10
+        t.screenshot(path=str(output.with_name("deadlines.png")))
+        t.locator("article button").first.click()
+        t.select_option("#stage","Submitted")
+        t.click("#save")
+        t.get_by_text("Applications",exact=True).click()
+        assert "Submitted" in t.locator("#grid").inner_text()
+        browser.close()
