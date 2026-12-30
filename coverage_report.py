@@ -73,6 +73,13 @@ def report(store,root,now):
     for d,r in validate(data,now):
         if not fresh:
             for key in ("admissions","current award"): r.evidence[key]="cached, recheck required"
+        if profile.get("round")!="Non-EU" and "non-EU" in r.evidence.get("admission round",""):
+            r.evidence["admission_deadline"]="Check applicable round"
+            r.evidence["admission round"]="Non-EU dates hidden pending confirmation"
+            r.evidence.pop("non-EU partial or self-funded referee deadline",None)
+            r.admission_deadline="?"
+        if profile["study"].casefold()!="india" and r.evidence["MOI"].startswith("India listed"):
+            r.evidence["MOI"]="Verify your country of study"
         checks[r.url]=r.evidence
         records[d].append(r)
     from verification import MAIA,ULB

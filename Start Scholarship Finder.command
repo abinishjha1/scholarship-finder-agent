@@ -8,6 +8,4 @@ if [[ ! -x .venv/bin/python ]]; then
   uv pip sync requirements.txt
 fi
 mkdir -p private
-cp -n profile.example.json private/profile.json || true
-.venv/bin/python finder.py dry-run --validate
 exec .venv/bin/python app.py

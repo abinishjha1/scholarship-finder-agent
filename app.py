@@ -1,3 +1,4 @@
+from preferences import save_profile
 import json, sqlite3, sys, subprocess, threading, webbrowser, os
 from datetime import date,datetime
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
@@ -44,14 +45,16 @@ def payload():
     data=read("programme-checks.json")
     p=read("profile.json")
     today=datetime.now(ZoneInfo("Asia/Kolkata")).date()
-    rows=data.get("listings",[])
+    rows=data.get("listings",[]) if p else []
+    rows=[r for r in rows if p.get("target","Both") in ("Both",r["degree"])]
+    preferred={x.casefold() for x in p.get("countries",[])}
     for row in rows:
         row["score"],row["points"]=score(row,p)
         row["dates"]=timeline(row["fields"],today)
         row["key"]=row["url"]+" | "+row["intake"]+" | "+row["program"]
     pages=read("scout.json").get("pages",{})
-    return dict(rows=sorted(rows,key=lambda r:-r["score"]),alerts=data.get("alerts",[]),
-                updated=data.get("generated",""),tracking=track(),stages=STAGES,cap=p["max_usd"],
+    return dict(rows=sorted(rows,key=lambda r:(r["country"].casefold() not in preferred,-r["score"])),alerts=data.get("alerts",[]),
+                updated=data.get("generated",""),tracking=track(),stages=STAGES,cap=p.get("max_usd",30),profile=p,
                 leads=list(pages.values()),progress=progress)
 
 def scan():
@@ -76,14 +79,25 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
     def do_GET(self):
-        if self.headers.get("Host")!=self.server.address: return self.send_error(403)
+        if self.headers.get("Host") not in self.server.allowed: return self.send_error(403)
         if self.path=="/": return self.reply(Path("dashboard.html").read_text(),"text/html")
         if self.path=="/data": return self.reply(json.dumps(payload()))
         if self.path=="/status": return self.reply(json.dumps([LOCK.locked(),progress]))
         self.send_error(404)
     def do_POST(self):
-        if self.headers.get("Origin")!="http://"+self.server.address or self.headers.get("Host")!=self.server.address: return self.send_error(403)
-        if self.path=="/refresh":
+        if self.headers.get("Origin")!="http://"+self.headers.get("Host","") or self.headers.get("Host") not in self.server.allowed: return self.send_error(403)
+        if self.path=="/profile":
+            if not LOCK.acquire(False): return self.send_error(409)
+            try:
+                length=int(self.headers.get("Content-Length",0))
+                if not 0<length<=16000: return self.send_error(400)
+                save_profile(ROOT,json.loads(self.rfile.read(length)))
+                subprocess.run([sys.executable,"finder.py","dry-run","--validate"],check=True,timeout=60)
+            except ValueError: return self.send_error(400)
+            except subprocess.SubprocessError: return self.send_error(500)
+            finally: LOCK.release()
+        elif self.path=="/refresh":
+            if not read("profile.json"): return self.send_error(400)
             if LOCK.acquire(False): threading.Thread(target=scan,daemon=True).start()
         elif self.path=="/track":
             d=json.loads(self.rfile.read(min(16000,int(self.headers["Content-Length"]))))
@@ -93,8 +107,13 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__=="__main__":
     os.umask(0o077)
-    server=ThreadingHTTPServer(("127.0.0.1",0),Handler)
+    ROOT.mkdir(mode=0o700,exist_ok=True)
+    if (ROOT/"profile.json").exists():
+        subprocess.run([sys.executable,"finder.py","dry-run","--validate"],check=True)
+    container="--container" in sys.argv
+    server=ThreadingHTTPServer(("0.0.0.0" if container else "127.0.0.1",8765 if container else 0),Handler)
     server.address="127.0.0.1:"+str(server.server_port)
+    server.allowed={server.address,"localhost:"+str(server.server_port)}
     print("http://"+server.address,flush=True)
-    if "--test" not in sys.argv: webbrowser.open("http://"+server.address)
+    if not container and "--test" not in sys.argv: webbrowser.open("http://"+server.address)
     server.serve_forever()

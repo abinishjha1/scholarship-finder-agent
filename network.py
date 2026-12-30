@@ -69,10 +69,11 @@ def page(url,js=False):
         url=urljoin(url,kind)
     else: raise ValueError("redirect limit")
     if data.startswith(b"%PDF"):
-        import pymupdf
-        with pymupdf.open(stream=data,filetype="pdf") as doc:
-            if len(doc)>100: raise ValueError("PDF too long")
-            return url,"\n".join(p.get_text() for p in doc),[]
+        from io import BytesIO
+        from pypdf import PdfReader
+        doc=PdfReader(BytesIO(data))
+        if doc.is_encrypted or len(doc.pages)>100: raise ValueError("Unsupported PDF")
+        return url,"\n".join(p.extract_text() or "" for p in doc.pages),[]
     if "xml" in kind or data.lstrip().startswith((b"<?xml",b"<urlset",b"<sitemapindex")):
         import xml.etree.ElementTree as ET
         if b"<!DOCTYPE" in data.upper(): raise ValueError("DTD refused")
