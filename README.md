@@ -41,6 +41,8 @@ In the project folder, run `docker compose up --build` and visit [localhost:8765
 
 ## Your first scan
 
+Unlock the dashboard first. Each start creates a new key in `private/access.txt`. In Docker run `docker compose exec finder cat private/access.txt` to retrieve it. Keep the key private. Reloading or 15 minutes of inactivity locks the tab.
+
 Enter your citizenship, country of study, degree and budget separately. Select **Refresh sources** and allow several minutes. Review **Discover** for validated degrees and **Sources** for discoveries awaiting verification. Save a programme, then check **Calendar** for your next task.
 
 ![Fictional scholarship and referee deadlines in the offline demo](docs/deadlines.png)

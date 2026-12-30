@@ -68,6 +68,9 @@ def scan():
     finally: LOCK.release()
 
 import socket
+import hashlib,base64
+from access import launch_key,authorized,secure_folder
+from fastapi.exceptions import RequestValidationError
 import uvicorn
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import HTMLResponse, Response
@@ -76,20 +79,46 @@ from preferences import Profile
 
 api=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 allowed=set()
+access_key=""
+html=Path("dashboard.html").read_text(encoding="utf8")
+script=html.split("<script>",1)[1].split("</script>",1)[0]
+digest=base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+
+@api.exception_handler(RequestValidationError)
+async def invalid_input(request,exc):
+    return Response(status_code=422)
 
 @api.middleware("http")
 async def local_only(request:Request,call_next):
     host=request.headers.get("host","")
-    if host not in allowed or (request.method!="GET" and request.headers.get("origin")!="http://"+host):
-        return Response(status_code=403)
-    response=await call_next(request)
-    response.headers["Cache-Control"]="no-store"
-    response.headers["Content-Security-Policy"]="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; frame-ancestors 'none'; base-uri 'none'"
+    origin=request.headers.get("origin")
+    write=request.method!="GET"
+    if (host not in allowed or (write or origin is not None) and origin!="http://"+host
+        or request.headers.get("sec-fetch-site") in ("cross-site","same-site")):
+        response=Response(status_code=403)
+    elif request.url.path!="/" and not authorized(request.headers.get("authorization",""),access_key):
+        response=Response(status_code=401)
+    elif write and request.headers.get("content-type","").split(";")[0]!="application/json":
+        response=Response(status_code=415)
+    elif write and (not request.headers.get("content-length","").isdigit() or
+                    int(request.headers["content-length"])>65536):
+        response=Response(status_code=413)
+    else:
+        response=await call_next(request)
+    response.headers.update({
+        "Cache-Control":"no-store",
+        "Content-Security-Policy":f"default-src 'none'; connect-src 'self'; script-src 'sha256-{digest}'; style-src 'unsafe-inline'; font-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        "X-Content-Type-Options":"nosniff",
+        "Referrer-Policy":"no-referrer",
+        "Cross-Origin-Resource-Policy":"same-origin",
+        "Cross-Origin-Opener-Policy":"same-origin",
+        "X-Frame-Options":"DENY",
+    })
     return response
 
 @api.get("/",response_class=HTMLResponse)
 def dashboard():
-    return Path("dashboard.html").read_text(encoding="utf8")
+    return html
 
 @api.get("/data")
 def data():
@@ -129,6 +158,9 @@ def refresh():
     return {}
 
 def local_server(container=False):
+    global access_key
+    access_key=launch_key(ROOT)
+    allowed.clear()
     sock=socket.socket()
     sock.bind(("0.0.0.0",8765) if container else ("127.0.0.1",0))
     port=sock.getsockname()[1]
@@ -138,12 +170,12 @@ def local_server(container=False):
 
 if __name__=="__main__":
     os.umask(0o077)
-    ROOT.mkdir(mode=0o700,exist_ok=True)
+    secure_folder(ROOT)
     if (ROOT/"profile.json").exists():
         subprocess.run([sys.executable,"finder.py","dry-run","--validate"],check=True)
     container="--container" in sys.argv
     server,sock,url=local_server(container)
-    print(url,flush=True)
+    print(url," · Unlock with private/access.txt",flush=True)
     if not container and "--test" not in sys.argv:
         threading.Timer(0.5,webbrowser.open,args=(url,)).start()
     server.run(sockets=[sock])

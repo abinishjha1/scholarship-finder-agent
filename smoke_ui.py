@@ -26,6 +26,8 @@ with tempfile.TemporaryDirectory() as folder:
         errors=[]
         t.on("pageerror",lambda e:errors.append(str(e)))
         t.goto(url)
+        t.fill("[name=key]",app.access_key)
+        t.click("button.primary")
         click=lambda text:t.get_by_role("button",name=text,exact=True).first.click()
         for key in ("citizenship","study","institution","degree"):
             t.fill(f"[name={key}]",str(profile[key]))
@@ -37,6 +39,14 @@ with tempfile.TemporaryDirectory() as folder:
         click("Save profile")
         t.wait_for_selector('[role=dialog]',state='hidden')
         t.reload(wait_until="networkidle")
+        assert t.locator("[name=key]").count()==1
+        t.fill("[name=key]",app.access_key)
+        t.click("button.primary")
+        second=b.new_page()
+        second.goto(url)
+        second.wait_for_selector("[name=key]")
+        assert second.evaluate("async()=> (await fetch('/data')).status")==401
+        second.close()
         click("My profile")
         assert t.input_value("[name=institution]")==profile["institution"]
         server.should_exit=True

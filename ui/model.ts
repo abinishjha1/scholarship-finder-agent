@@ -33,6 +33,10 @@ export type Data = {
   stages: string[];
 };
 export const demo: Data | undefined = (window as any).sample;
+let key = "";
+export function unlock(value: string) {
+  key = value.trim();
+}
 export async function api(path: string, body?: unknown) {
   if (demo) {
     if (path === "/track") {
@@ -41,16 +45,17 @@ export async function api(path: string, body?: unknown) {
     }
     return structuredClone(demo);
   }
-  const res = await fetch(
-    path,
-    body
-      ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }
-      : {},
-  );
+  const res = await fetch(path, {
+    method: body ? "POST" : "GET",
+    cache: "no-store",
+    redirect: "error",
+    headers: {
+      Authorization: "Bearer " + key,
+      "Content-Type": "application/json",
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 401 && document.querySelector("main")) location.reload();
   if (!res.ok)
     throw Error(
       res.status === 409

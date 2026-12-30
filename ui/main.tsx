@@ -1,3 +1,4 @@
+import { unlock } from "./model";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -314,8 +315,17 @@ function App() {
     }
   }
   useEffect(() => {
-    load();
-    if (!demo) poll();
+    if (demo) load();
+    if (!demo) {
+      let timer: number;
+      const reset = () => {
+        clearTimeout(timer);
+        timer = window.setTimeout(() => location.reload(), 15 * 60 * 1000);
+      };
+      for (const event of ["pointerdown", "keydown", "wheel", "touchstart"])
+        window.addEventListener(event, reset);
+      reset();
+    }
     try {
       theme(localStorage.getItem("theme") === "dark");
     } catch {}
@@ -335,7 +345,52 @@ function App() {
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
-  if (!data) return <p>{error || "Opening ScholarScout…"}</p>;
+  if (!data)
+    return demo ? (
+      <p>Opening ScholarScout…</p>
+    ) : (
+      <form
+        className="unlock"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          unlock(String(new FormData(e.currentTarget).get("key")));
+          try {
+            await api("/status");
+            err("");
+            await load();
+            poll();
+          } catch {
+            unlock("");
+            err("Cannot unlock. Check the current launch key and server.");
+          }
+        }}
+      >
+        <div className="brand">
+          <BookOpen /> ScholarScout
+        </div>
+        <h1>Unlock your workspace</h1>
+        <p>
+          Copy the key from <b>private/access.txt</b> inside your project
+          folder. It changes each time the server starts.
+        </p>
+        <label>
+          Launch key
+          <input
+            name="key"
+            type="password"
+            autoComplete="off"
+            required
+            maxLength={64}
+          />
+        </label>
+        <p role="alert">{error}</p>
+        <button className="primary">Unlock</button>
+        <details>
+          <summary>Using Docker?</summary>
+          <code>docker compose exec finder cat private/access.txt</code>
+        </details>
+      </form>
+    );
   const d = data,
     stage = (r: Row) => d.tracking[r.key]?.stage || "Untracked";
   async function save(r: Row, s: string, n = d.tracking[r.key]?.note || "") {
@@ -524,6 +579,9 @@ function App() {
           ))}
         </nav>
         <footer>
+          {!demo && (
+            <button onClick={() => location.reload()}>Lock workspace</button>
+          )}
           <button
             onClick={() => {
               theme(!dark);

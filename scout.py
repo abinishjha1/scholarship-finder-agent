@@ -77,4 +77,7 @@ def scan(reader=page,limit=24):
     tmp.replace(saved)
 
 
-if __name__=="__main__": scan()
+if __name__=="__main__":
+    from access import secure_folder
+    secure_folder(root)
+    scan()
