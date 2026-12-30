@@ -12,42 +12,60 @@ with tempfile.TemporaryDirectory() as folder:
     output=Path("docs/onboarding.png").resolve()
     os.chdir(path)
     app.ROOT.mkdir()
-    server=app.ThreadingHTTPServer(("127.0.0.1",0),app.Handler)
-    server.allowed={"127.0.0.1:"+str(server.server_port)}
-    threading.Thread(target=server.serve_forever,daemon=True).start()
+    server,sock,url=app.local_server()
+    thread=threading.Thread(target=server.run,kwargs={"sockets":[sock]},daemon=True)
+    thread.start()
+    import time
+    for i in range(100):
+        if server.started: break
+        time.sleep(.05)
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(channel=os.getenv("BROWSER_CHANNEL"))
-        t=browser.new_page(viewport={"width":1200,"height":1000})
-        t.set_default_timeout(7000)
-        t.on("pageerror",lambda e:print(e))
-        t.goto("http://"+next(iter(server.allowed)))
-        t.wait_for_selector("#setup")
-        for key in ("citizenship","study","institution","degree","gpa","scale","year"):
+        b=pw.chromium.launch(channel=os.getenv("BROWSER_CHANNEL"))
+        t=b.new_page(viewport={"width":1360,"height":880})
+        t.set_default_timeout(5000)
+        errors=[]
+        t.on("pageerror",lambda e:errors.append(str(e)))
+        t.goto(url)
+        click=lambda text:t.get_by_role("button",name=text,exact=True).first.click()
+        for key in ("citizenship","study","institution","degree"):
             t.fill(f"[name={key}]",str(profile[key]))
         t.screenshot(path=str(output))
-        t.click("#preferences .dark")
-        t.wait_for_selector("#setup",state="hidden")
+        click("Continue")
+        for key in ("year","gpa","scale"):
+            t.fill(f"[name={key}]",str(profile[key]))
+        click("Continue")
+        click("Save profile")
+        t.wait_for_selector('[role=dialog]',state='hidden')
         t.reload(wait_until="networkidle")
-        t.click("#edit")
+        click("My profile")
         assert t.input_value("[name=institution]")==profile["institution"]
-        browser.close()
-    server.shutdown()
-    # Run the self-contained sample with network disabled.
-    with sync_playwright() as pw:
-        browser=pw.chromium.launch(channel=os.getenv("BROWSER_CHANNEL"))
-        t=browser.new_page(viewport={"width":1360,"height":870},offline=True)
-        t.set_default_timeout(4000)
+        server.should_exit=True
+        thread.join(4)
+        t.context.set_offline(True)
         t.goto(output.with_name("demo.html").as_uri())
-        t.wait_for_selector("article")
-        assert t.locator("article").count()==6
-        t.screenshot(path=str(output.with_name("dashboard.png")))
-        t.get_by_text("Deadlines",exact=True).click()
-        t.select_option("#filter","Upcoming")
-        assert t.locator("article").count()==10
-        t.screenshot(path=str(output.with_name("deadlines.png")))
-        t.locator("article button").first.click()
-        t.select_option("#stage","Submitted")
-        t.click("#save")
-        t.get_by_text("Applications",exact=True).click()
-        assert "Submitted" in t.locator("#grid").inner_text()
-        browser.close()
+        t.wait_for_selector(".listing")
+        t.screenshot(path=str(output.with_name("dashboard.png")),full_page=True)
+        click("Discover")
+        assert t.locator(".listing").count()==6
+        for i in (0,1): t.locator("input[type=checkbox]").nth(i).check()
+        click("Compare 2/3")
+        assert t.locator("th").count()==3
+        click("Close")
+        click("Calendar")
+        t.screenshot(path=str(output.with_name("deadlines.png")),full_page=True)
+        with t.expect_download() as e: click("Export calendar")
+        assert e.value.path().read_text().count("BEGIN:VEVENT")==9
+        t.locator(".date").first.click()
+        t.locator("dialog select,[role=dialog] select").first.select_option("Submitted")
+        click("Save progress")
+        t.wait_for_selector('[role=dialog]',state='hidden')
+        click("Applications")
+        assert "Computer Science" in t.locator(".lane").nth(2).inner_text()
+        click("Dark mode")
+        t.set_viewport_size({"width":390,"height":844})
+        click("Menu")
+        click("Overview")
+        assert t.evaluate("document.documentElement.scrollWidth<=390")
+        t.screenshot(path=str(output.with_name("mobile.png")))
+        assert not errors, errors
+        b.close()

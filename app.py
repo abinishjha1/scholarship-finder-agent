@@ -1,7 +1,6 @@
 from preferences import save_profile
 import json, sqlite3, sys, subprocess, threading, webbrowser, os
 from datetime import date,datetime
-from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from zoneinfo import ZoneInfo
 ROOT=Path("private")
@@ -68,42 +67,74 @@ def scan():
     except Exception: progress="Failed · see private/dashboard-run.log"
     finally: LOCK.release()
 
-class Handler(BaseHTTPRequestHandler):
-    def reply(self,body,mime="application/json"):
-        b=body.encode()
-        self.send_response(200)
-        self.send_header("Content-Type",mime+"; charset=utf-8")
-        self.send_header("Cache-Control","no-store")
-        self.send_header("Content-Length",str(len(b)))
-        self.send_header("Content-Security-Policy","default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
-        self.end_headers()
-        self.wfile.write(b)
-    def do_GET(self):
-        if self.headers.get("Host") not in self.server.allowed: return self.send_error(403)
-        if self.path=="/": return self.reply(Path("dashboard.html").read_text(),"text/html")
-        if self.path=="/data": return self.reply(json.dumps(payload()))
-        if self.path=="/status": return self.reply(json.dumps([LOCK.locked(),progress]))
-        self.send_error(404)
-    def do_POST(self):
-        if self.headers.get("Origin")!="http://"+self.headers.get("Host","") or self.headers.get("Host") not in self.server.allowed: return self.send_error(403)
-        if self.path=="/profile":
-            if not LOCK.acquire(False): return self.send_error(409)
-            try:
-                length=int(self.headers.get("Content-Length",0))
-                if not 0<length<=16000: return self.send_error(400)
-                save_profile(ROOT,json.loads(self.rfile.read(length)))
-                subprocess.run([sys.executable,"finder.py","dry-run","--validate"],check=True,timeout=60)
-            except ValueError: return self.send_error(400)
-            except subprocess.SubprocessError: return self.send_error(500)
-            finally: LOCK.release()
-        elif self.path=="/refresh":
-            if not read("profile.json"): return self.send_error(400)
-            if LOCK.acquire(False): threading.Thread(target=scan,daemon=True).start()
-        elif self.path=="/track":
-            d=json.loads(self.rfile.read(min(16000,int(self.headers["Content-Length"]))))
-            track(d["key"],d["stage"],d["note"])
-        else: return self.send_error(404)
-        self.reply("{}")
+import socket
+import uvicorn
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import HTMLResponse, Response
+from pydantic import BaseModel, Field
+from preferences import Profile
+
+api=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
+allowed=set()
+
+@api.middleware("http")
+async def local_only(request:Request,call_next):
+    host=request.headers.get("host","")
+    if host not in allowed or (request.method!="GET" and request.headers.get("origin")!="http://"+host):
+        return Response(status_code=403)
+    response=await call_next(request)
+    response.headers["Cache-Control"]="no-store"
+    response.headers["Content-Security-Policy"]="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; frame-ancestors 'none'; base-uri 'none'"
+    return response
+
+@api.get("/",response_class=HTMLResponse)
+def dashboard():
+    return Path("dashboard.html").read_text(encoding="utf8")
+
+@api.get("/data")
+def data():
+    return payload()
+
+@api.get("/status")
+def status():
+    return [LOCK.locked(),progress]
+
+class Application(BaseModel):
+    key:str=Field(min_length=1,max_length=4000)
+    stage:str
+    note:str=Field(max_length=3000)
+
+@api.post("/track")
+def update(entry:Application):
+    if entry.stage not in STAGES: raise HTTPException(422)
+    track(entry.key,entry.stage,entry.note)
+    return {}
+
+@api.post("/profile")
+def profile(settings:Profile):
+    if not LOCK.acquire(False): raise HTTPException(409)
+    try:
+        save_profile(ROOT,settings.model_dump())
+        subprocess.run([sys.executable,"finder.py","dry-run","--validate"],check=True,timeout=60)
+    finally: LOCK.release()
+    return {}
+
+@api.post("/refresh")
+def refresh():
+    global progress
+    if not read("profile.json"): raise HTTPException(400)
+    if not LOCK.acquire(False): raise HTTPException(409)
+    progress="Starting"
+    threading.Thread(target=scan,daemon=True).start()
+    return {}
+
+def local_server(container=False):
+    sock=socket.socket()
+    sock.bind(("0.0.0.0",8765) if container else ("127.0.0.1",0))
+    port=sock.getsockname()[1]
+    allowed.update({f"127.0.0.1:{port}",f"localhost:{port}"})
+    server=uvicorn.Server(uvicorn.Config(api,proxy_headers=False,access_log=False))
+    return server,sock,f"http://127.0.0.1:{port}"
 
 if __name__=="__main__":
     os.umask(0o077)
@@ -111,9 +142,8 @@ if __name__=="__main__":
     if (ROOT/"profile.json").exists():
         subprocess.run([sys.executable,"finder.py","dry-run","--validate"],check=True)
     container="--container" in sys.argv
-    server=ThreadingHTTPServer(("0.0.0.0" if container else "127.0.0.1",8765 if container else 0),Handler)
-    server.address="127.0.0.1:"+str(server.server_port)
-    server.allowed={server.address,"localhost:"+str(server.server_port)}
-    print("http://"+server.address,flush=True)
-    if not container and "--test" not in sys.argv: webbrowser.open("http://"+server.address)
-    server.serve_forever()
+    server,sock,url=local_server(container)
+    print(url,flush=True)
+    if not container and "--test" not in sys.argv:
+        threading.Timer(0.5,webbrowser.open,args=(url,)).start()
+    server.run(sockets=[sock])
