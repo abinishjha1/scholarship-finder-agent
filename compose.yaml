@@ -1,0 +1,8 @@
+services:
+  finder:
+    build: .
+    ports: ["127.0.0.1:8765:8765"]
+    volumes: ["local-data:/app/private"]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  local-data:

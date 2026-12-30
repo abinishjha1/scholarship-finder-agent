@@ -3,3 +3,12 @@
 private/
 __pycache__/
 .uv-cache/
+.env.*
+!.env.example
+*.db*
+*.sqlite*
+*.log
+*.pem
+*.key
+.DS_Store
+.pytest_cache/

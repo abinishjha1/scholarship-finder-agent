@@ -1,0 +1,8 @@
+**
+!*.py
+!*.csv
+!dashboard.html
+!profile.example.json
+!fixtures/
+!fixtures/**
+!requirements.txt
